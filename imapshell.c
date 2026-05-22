@@ -2145,13 +2145,14 @@ int loop(struct imapcommand *command) {
 
 	if (command->readfile == NULL) {
 		bounds(command);
+		searchstring(command);
 		if (command->end - command->begin > 100 &&
+		    command->search[0] == '\0' &&
 		    (command->pager || ! command->quit)) {
 			printf("skipped initial listing - ");
 			printf("too many mails for an interactive session\n");
 		}
 		else {
-			searchstring(command);
 			pagerstart(command);
 			ret = imaprun(command);
 			pagerstop(command);
