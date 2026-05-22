@@ -1455,6 +1455,15 @@ int imaprun(struct imapcommand *command) {
 		free(cur);
 	}
 
+			/* do not even load envelopes if too many */
+
+	if (command->lidx > 200 &&
+	    (command->pager || ! command->quit)) {
+		printf("too many mails to show in interactive session: ");
+		printf("%d\n", command->lidx);
+		return 0;
+	}
+
 			/* load all envelopes at once if possible */
 
 	if (! command->listonly && ! command->structure && ! command->body &&
