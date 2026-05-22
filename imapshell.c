@@ -2145,7 +2145,8 @@ int loop(struct imapcommand *command) {
 
 	if (command->readfile == NULL) {
 		bounds(command);
-		if (command->end - command->begin > 100 && ! command->quit) {
+		if (command->end - command->begin > 100 &&
+		    (command->pager || ! command->quit)) {
 			printf("skipped initial listing - ");
 			printf("too many mails for an interactive session\n");
 		}
