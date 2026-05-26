@@ -54,6 +54,9 @@ sed '
 	s,{,\&lbrace;,g
 	s,},\&rbrace;,g
 	s,\\",\&rdquo;,g
+	: start
+		s,\(=?UTF-8?Q?[^?]*\)",\1\&rdquo;,g
+	t start
 	s,\([^"]*\)"\([^"]*\)",\1{\2},g
 	'"s,^$N$P$P$P$P$P$E\n,\1: $IT\3$RM\n    $BL\4$RM <\5@\6>\n    \2\n,"'
 	s,&[rl]dquo;,",g
@@ -87,7 +90,7 @@ s,\nJOIN,   ,g
 #	")" => remove last part if after the parts of a combination
 #	")" => always increase last numher by 1
 
-awk -v ORS="" '
+LANG=utf-8 awk -v ORS="" '
 
 function increase(part) {
 	prefix = part
@@ -159,6 +162,35 @@ function increase(part) {
 			}
 		}
 	}
+	next
+}
+
+/=[?]UTF-8[?]Q[?]/ {
+	# print $0 "\n"
+	digits = "0123456789ABCDEF"
+	n = split($0, field, /=[?]UTF-8[?]Q[?]|[?]=/)
+	for (f = 1; f <= n; f++) {
+		if (f % 2 == 1) {
+			if (f <= 1 || field[f] !~ /^ *$/)
+				printf("%s", field[f])
+			continue
+		}
+		# printf(">>>%s<<<", field[f])
+		len = split(field[f], seq, "")
+		for (i = 1; i <= len; i++) {
+			if (seq[i] == "_")
+				print " "
+			else if (seq[i] == "=" && i + 2 <= len) {
+				v = index(digits, seq[i + 1]) - 1
+				v = v * 16 + index(digits, seq[i + 2]) - 1
+				printf("%c", v)
+				i += 2
+			}
+			else
+				print seq[i]
+		}
+	}
+	print "\n"
 	next
 }
 
