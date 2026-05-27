@@ -54,9 +54,9 @@ sed '
 	s,{,\&lbrace;,g
 	s,},\&rbrace;,g
 	s,\\",\&rdquo;,g
-	: start
+	: qencodedquote
 		s,\(=?UTF-8?Q?[^?]*\)",\1\&rdquo;,g
-	t start
+	t qencodedquote
 	s,\([^"]*\)"\([^"]*\)",\1{\2},g
 	'"s,^$N$P$P$P$P$P$E\n,\1: $IT\3$RM\n    $BL\4$RM <\5@\6>\n    \2\n,"'
 	s,&[rl]dquo;,",g
@@ -74,7 +74,10 @@ s,\nJOIN,   ,g
 
 ' | \
 
-# format body structure
+# format body structure and decode q-encoded words
+LANG=utf-8 awk -v ORS="" '
+
+# body structure
 #
 # structure	tree of combinations, leaves are parts
 # part		individual element, like ("TEXT" "PLAIN" ...)
@@ -89,8 +92,6 @@ s,\nJOIN,   ,g
 #	"(" => append ".1" if not followed by "
 #	")" => remove last part if after the parts of a combination
 #	")" => always increase last numher by 1
-
-LANG=utf-8 awk -v ORS="" '
 
 function increase(part) {
 	prefix = part
@@ -164,6 +165,14 @@ function increase(part) {
 	}
 	next
 }
+
+# q-encoded words
+#
+# split by start =?UTF-8?Q? and end ?= of q-encoded word
+# the q-encoded words are the even fields
+#
+# _		space
+# =XX		hexadecimal char
 
 /=[?]UTF-8[?]Q[?]/ {
 	# print $0 "\n"
