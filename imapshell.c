@@ -637,12 +637,12 @@ void sendcommand(struct server *server, char *comm) {
  * receive answer
  */
 char *recvanswer(struct server *server) {
-	char buf[10000], tag[10];
+	char buf[50000], tag[10];
 	char *res, *r, *ok;
 
 	res = strdup("");
 	do {
-		r = fdgets(buf, 9999, server, 1);
+		r = fdgets(buf, 49999, server, 1);
 		if (r == NULL)
 			break;
 		printstring(buf);
