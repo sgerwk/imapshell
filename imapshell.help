@@ -54,25 +54,39 @@ pager program
 list [uid]
 	retrieve the mails matching the current criteria
 	if uid is given, only list the mail with that unique identifier,
-	where +n stands for the nth and -n for the nth-to-last
+	where +n stands for the nth, -n for the nth-to-last,
+	and *n for the first ending with n
 	alternatives are search, -, l, ls and dir
-show [uid]
+show [uid|section]
 	show mail content
 	if uid is given, only list the mail with that unique identifier,
-	where +n stands for the nth and -n for the nth-to-last
-save base [uid]
+	where +n stands for the nth, -n for the nth-to-last,
+	and *n for the first ending with n
+	if section is given empty, the body structure of the message is shown
+	if not empty, only that section is shown
+save base [uid|section]
 	save each mail n to file base.n
 	if uid is given, only list the mail with that unique identifier,
-	where +n stands for the nth and -n for the nth-to-last
+	where +n stands for the nth, -n for the nth-to-last,
+	and *n for the first ending with n
+	if section is given empty, the body structure of the message is shown
+	if not empty, only that section is saved
 delete [uid]
 	delete mails upon confirmation;
 	if uid is given, only list the mail with that unique identifier,
-	where +n stands for the nth and -n for the nth-to-last
+	where +n stands for the nth, -n for the nth-to-last,
+	and *n for the first ending with n
 	requires read-write mode: option -w or command rw
-copy [pattern]
-	copy a mail number for later pasting
-external [pattern]
-	execute an external command on a mail
+copy [uid]
+	copy the first mail number for later pasting
+	if uid is given, copy the mail number with that unique identifier,
+	where +n stands for the nth, -n for the nth-to-last,
+	and *n for the first ending with n
+external [uid]
+	execute an external command on the first mail
+	if uid is given, copy the mail number with that unique identifier,
+	where +n stands for the nth, -n for the nth-to-last,
+	and *n for the first ending with n
 command string
 	execute an arbitrary IMAP command instead of searching;
 	see EXAMPLE COMMANDS, below
