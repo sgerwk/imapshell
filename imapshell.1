@@ -226,7 +226,10 @@ reopen the folder in the same mode (read-only or read-write) as before
 .BI read " file
 read commands from file;
 everything following the \fI#\fP character is ignored;
-this command is not recursive: \fIread\fP commands inside the file are ignored
+this command is not recursive: \fIread\fP commands inside the file are ignored;
+the default initial downloading of the emails is skipped; therefore,
+a \fIget\fP command is required if the following commands refer to email by
+\fI+n\fP, \fI-n\fP or \fI*n\fP
 
 .TP
 .BI auto " script
@@ -351,7 +354,7 @@ this option is for waiting instead
 .TP
 .BI -R " file
 execute commands from file;
-everything following the \fI#\fP character is ignored;
+this is like the \fIread\fP command;
 further commands are read from standard input unless the file contains
 the \fIquit\fP command
 
