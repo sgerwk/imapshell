@@ -1692,7 +1692,7 @@ int imaprun(struct imapcommand *command) {
 
 	if (command->prefix && ! command->section && fname[0] != '\0') {
 		printf("*** emails saved\n");
-		printf("*** uncompress with munpack (unpack package)\n");
+		printf("*** uncompress with munpack -t (unpack package)\n");
 	}
 
 	return 0;
