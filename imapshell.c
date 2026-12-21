@@ -56,6 +56,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <string.h>
 #include <termios.h>
 #include <sys/types.h>
@@ -829,23 +830,28 @@ void logout(int ret) {
  * read a character from terminal
  */
 char readchar(int wait) {
+	int terminal;
 	struct termios original, charbychar;
 	fd_set fs;
 	struct timeval timeout;
 	char c;
 
-	tcgetattr(STDIN_FILENO, &original);
+	terminal = open("/dev/tty", O_RDWR);
+	if (terminal == -1)
+		return NOCHAR;
+
+	tcgetattr(terminal, &original);
 
 	charbychar = original;
 	charbychar.c_lflag &= ~(ICANON | ISIG | IEXTEN);
 	charbychar.c_cc[VMIN] = 1;
 	charbychar.c_cc[VTIME] = 0;
 
-	tcsetattr(STDIN_FILENO, TCSANOW, &charbychar);
+	tcsetattr(terminal, TCSANOW, &charbychar);
 
 	if (! wait) {
 		FD_ZERO(&fs);
-		FD_SET(STDIN_FILENO, &fs);
+		FD_SET(terminal, &fs);
 		timeout.tv_sec = 0;
 		timeout.tv_usec = 0;
 		if (! select(1 + 1, &fs, NULL, NULL, &timeout)) {
@@ -854,9 +860,10 @@ char readchar(int wait) {
 		}
 	}
 
-	fread(&c, 1, 1, stdin);
+	read(terminal, &c, 1);
 
-	tcsetattr(STDIN_FILENO, TCSANOW, &original);
+	tcsetattr(terminal, TCSANOW, &original);
+	close(terminal);
 
 	return c;
 }
